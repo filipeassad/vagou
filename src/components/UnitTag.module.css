@@ -1,0 +1,10 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  color: var(--accent);
+  font: 700 14px/1.4 var(--font-mono);
+  white-space: nowrap;
+}

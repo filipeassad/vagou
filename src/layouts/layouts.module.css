@@ -1,0 +1,134 @@
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Faixa listrada amarelo/escuro do mock. */
+.stripe {
+  height: 10px;
+  flex: none;
+  background: repeating-linear-gradient(-45deg, var(--accent) 0 16px, var(--ink) 16px 32px);
+}
+
+.header {
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 16px 20px 0;
+}
+
+.appHeader {
+  max-width: none;
+  padding: 12px 20px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.brand {
+  font: 700 22px/1 var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 24px 20px 40px;
+}
+
+.appHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: var(--page-max);
+  margin: 0 auto;
+}
+
+.brandLink {
+  font: 700 22px/1 var(--font-display);
+  letter-spacing: -0.01em;
+  color: #fff;
+  text-decoration: none;
+}
+
+.logout {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #4a4f57;
+  border-radius: var(--radius);
+  background: transparent;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* Nome do condomínio, logo abaixo do cabeçalho, com o amarelo do mock. */
+.condoBar {
+  background: var(--accent);
+  padding: 8px 20px;
+}
+
+.condoName {
+  display: block;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  font: 600 13px/1.4 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Espaço para a barra inferior não cobrir o fim da tela. */
+.withTabs {
+  padding-bottom: 96px;
+}
+
+/* Barra inferior do síndico (celular primeiro). */
+.tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tab {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  border-top: 3px solid transparent;
+}
+
+.tabActive {
+  color: var(--ink);
+  border-top-color: var(--accent);
+}
+
+/* Impressão (cartaz do QR Code): só o conteúdo da tela, sem cabeçalho nem abas. */
+@media print {
+  .appHeader,
+  .condoBar,
+  .tabs {
+    display: none;
+  }
+
+  .main,
+  .withTabs {
+    max-width: none;
+    padding: 0;
+  }
+}
