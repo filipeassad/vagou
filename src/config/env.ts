@@ -30,6 +30,10 @@ const ConfigSchema = Type.Object({
   }),
   // Remetente dos e-mails, ex.: "Vagou <nao-responda@vagou.com.br>". Exigido com NOTIFIER=email.
   EMAIL_FROM: Type.Optional(Type.String({ minLength: 3 })),
+  // IPs do proxy reverso (nginx) em que a API confia para ler o X-Forwarded-For, separados
+  // por vírgula, ex.: "127.0.0.1". Sem isso, atrás do proxy todos parecem ter o IP dele e
+  // dividem o mesmo limite de tentativas (D7). Nunca "true": o cliente forjaria o próprio IP.
+  TRUST_PROXY: Type.Optional(Type.String({ minLength: 1 })),
 });
 
 export type Config = Static<typeof ConfigSchema>;

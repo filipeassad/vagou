@@ -2,7 +2,7 @@ import Fastify from 'fastify';
 import fp from 'fastify-plugin';
 import serviceApp from './app.ts';
 import { ConfigError, loadConfig, type Config } from './config/env.ts';
-import { loggerOptions } from './config/logger.ts';
+import { fastifyOptions } from './config/fastify-options.ts';
 
 let config: Config;
 try {
@@ -15,7 +15,7 @@ try {
   throw err;
 }
 
-const app = Fastify({ logger: loggerOptions(config) });
+const app = Fastify(fastifyOptions(config));
 
 // fp: decorações do app (db, config) ficam visíveis na instância raiz, como no fastify/demo.
 await app.register(fp(serviceApp), { config });

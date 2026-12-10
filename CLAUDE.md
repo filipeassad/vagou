@@ -24,7 +24,7 @@ com `@fastify/autoload`. Todo código novo DEVE seguir esta estrutura:
 src/
 ├── app.ts              # plugin raiz: autoload de plugins/external → plugins/app → routes
 ├── server.ts           # lê a config, cria o Fastify com o logger e sobe o servidor
-├── config/             # env.ts (validação das variáveis) e logger.ts. Fica fora de
+├── config/             # env.ts (validação das variáveis), logger.ts e fastify-options.ts. Fica fora de
 │                       #   plugins/ porque é necessária ANTES de criar o Fastify
 ├── plugins/
 │   ├── external/       # um arquivo por integração de terceiros: db.ts (Kysely), jwt.ts, swagger.ts...

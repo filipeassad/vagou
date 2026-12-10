@@ -4,7 +4,7 @@ import fp from 'fastify-plugin';
 import type { DestinationStream } from 'pino';
 import serviceApp from '../src/app.ts';
 import type { Config } from '../src/config/env.ts';
-import { loggerOptions } from '../src/config/logger.ts';
+import { fastifyOptions } from '../src/config/fastify-options.ts';
 import { isMemoryNotifier } from '../src/plugins/app/notifications/memory-notifier.ts';
 import { TEST_DATABASE_URL } from './test-database.ts';
 
@@ -32,7 +32,7 @@ export async function buildTestApp(
   } = {},
 ) {
   const config = testConfig(options.config);
-  const app = Fastify({ logger: loggerOptions(config, options.logStream) });
+  const app = Fastify(fastifyOptions(config, options.logStream));
   // fp: decorações do app (db, config) ficam visíveis na instância raiz, como no fastify/demo.
   await app.register(fp(serviceApp), { config });
   await options.beforeReady?.(app);
