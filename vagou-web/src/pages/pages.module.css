@@ -1,0 +1,132 @@
+/* Peças de layout comuns às telas. */
+.stack {
+  display: grid;
+  gap: var(--gap);
+}
+
+.lead {
+  margin-top: 8px;
+}
+
+.center {
+  text-align: center;
+}
+
+.note {
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Link com cara de botão principal (ações que navegam, ex.: "Entrar"). */
+.buttonLink {
+  display: block;
+  min-height: var(--touch);
+  padding: 12px 20px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.buttonLinkSecondary {
+  composes: buttonLink;
+  background: transparent;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Cartão inteiro clicável. */
+.cardLink {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-lg);
+}
+
+/* Link para copiar (convite). */
+.linkBox {
+  width: 100%;
+  min-height: var(--touch);
+  padding: 10px 12px;
+  border: 1px dashed var(--ink);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font: 600 13px/1.4 var(--font-mono);
+  color: var(--ink);
+}
+
+/* Campo e botão lado a lado (quebra no celular estreito). */
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.inline > * {
+  flex: 1 1 140px;
+}
+
+.unitList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.unitItem {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.unitChip {
+  min-width: 56px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 0;
+  background: var(--ink);
+  color: var(--accent);
+  font: 700 14px/1 var(--font-mono);
+  cursor: pointer;
+}
+
+.unitError {
+  max-width: 220px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.unitEdit {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
+
+/* Código do QR Code (admin). */
+.qrCode {
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font: 700 13px/1.6 var(--font-mono);
+  letter-spacing: 0.08em;
+}
