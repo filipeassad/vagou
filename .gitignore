@@ -1,0 +1,9 @@
+# Cada projeto tem o seu .gitignore; este protege a raiz.
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
