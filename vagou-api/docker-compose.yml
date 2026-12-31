@@ -11,9 +11,10 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vagou}
       POSTGRES_DB: vagou
     ports:
-      # Porta 5433 para não conflitar com outros Postgres na 5432. Só 127.0.0.1: o Docker
-      # passa por cima do firewall (ufw), e sem isso o banco ficaria aberto na rede.
-      - '127.0.0.1:5433:5432'
+      # Porta 5433 para não conflitar com outros Postgres na 5432; se já estiver ocupada,
+      # defina POSTGRES_PORT no .env. Só 127.0.0.1: o Docker passa por cima do firewall
+      # (ufw), e sem isso o banco ficaria aberto na rede.
+      - '127.0.0.1:${POSTGRES_PORT:-5433}:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
