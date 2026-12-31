@@ -2,13 +2,18 @@ services:
   postgres:
     image: postgres:16-alpine
     container_name: vagou_db
+    restart: unless-stopped
     environment:
       POSTGRES_USER: vagou
-      POSTGRES_PASSWORD: vagou
+      # Em desenvolvimento, "vagou". Na VPS, defina POSTGRES_PASSWORD no .env desta pasta
+      # (o Compose lê o .env sozinho). Só vale na criação do banco: trocar depois exige
+      # alterar a senha no Postgres ou recriar o volume.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vagou}
       POSTGRES_DB: vagou
     ports:
-      # Porta 5433 no computador para não conflitar com outros Postgres locais na 5432.
-      - '5433:5432'
+      # Porta 5433 para não conflitar com outros Postgres na 5432. Só 127.0.0.1: o Docker
+      # passa por cima do firewall (ufw), e sem isso o banco ficaria aberto na rede.
+      - '127.0.0.1:5433:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
