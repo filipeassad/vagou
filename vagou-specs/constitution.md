@@ -143,7 +143,11 @@ hora, então uma mudança incompatível na API quebra usuários em produção.
 - Configuração e segredos apenas por variáveis de ambiente, nunca no repositório
 - Formatação e lint por ferramenta em cada repositório. Estilo de código não é
   discutido em revisão
-- **A definir:** formato do contrato da API e hospedagem de cada projeto. Ao decidir, registrar aqui (alteração MINOR)
+- Contrato da API em **OpenAPI gerado a partir do código** da API (schemas de
+  validação das rotas), exportado para `openapi.json` no repositório da API.
+  Decisão atual (2026-11-22); reavaliar quando o front-end começar a consumir o
+  contrato
+- **A definir:** hospedagem de cada projeto. Ao decidir, registrar aqui (alteração MINOR)
 
 ## Fluxo de desenvolvimento
 
@@ -173,4 +177,4 @@ hora, então uma mudança incompatível na API quebra usuários em produção.
 - Após uma alteração MAJOR, specs e planos em andamento DEVEM ser conferidos de novo
 - Toda alteração DEVE atualizar a versão e a data abaixo
 
-**Versão:** 1.4.0 | **Ratificada em:** 2026-11-22 | **Última alteração:** 2026-11-22
+**Versão:** 1.5.0 | **Ratificada em:** 2026-11-22 | **Última alteração:** 2026-11-22

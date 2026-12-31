@@ -16,14 +16,14 @@ vagou-web/plans/001-onboarding-acesso/plan.md     ← como, no front-end
 
 ## Ordem de implementação
 
-| #   | Feature                                                                  | Depende de | Spec     | API | Web |
-| --- | ------------------------------------------------------------------------ | ---------- | -------- | --- | --- |
-| 001 | [Onboarding e controle de acesso](001-onboarding-acesso/spec.md)         | —          | Aprovada | Planejada | —   |
-| 002 | [Cadastro de vagas e disponibilidade](002-vagas-disponibilidade/spec.md) | 001        | Revisada | —   | —   |
-| 003 | [Onboarding financeiro do locador](003-onboarding-financeiro/spec.md)    | 001        | Rascunho | —   | —   |
-| 004 | [Busca, reserva e checkout](004-reserva-checkout/spec.md)                | 002, 003   | Revisada | —   | —   |
-| 005 | [Passe digital e portaria](005-passe-portaria/spec.md)                   | 004        | Revisada | —   | —   |
-| 006 | [Cancelamento, estorno e atraso](006-cancelamento-estorno/spec.md)       | 004, 005   | Revisada | —   | —   |
+| #   | Feature                                                                  | Depende de | Spec     | API                  | Web                  |
+| --- | ------------------------------------------------------------------------ | ---------- | -------- | -------------------- | -------------------- |
+| 001 | [Onboarding e controle de acesso](001-onboarding-acesso/spec.md)         | —          | Aprovada | Implementada (0.1.0) | Implementada (0.1.0) |
+| 002 | [Cadastro de vagas e disponibilidade](002-vagas-disponibilidade/spec.md) | 001        | Revisada | —                    | —                    |
+| 003 | [Onboarding financeiro do locador](003-onboarding-financeiro/spec.md)    | 001        | Rascunho | —                    | —                    |
+| 004 | [Busca, reserva e checkout](004-reserva-checkout/spec.md)                | 002, 003   | Revisada | —                    | —                    |
+| 005 | [Passe digital e portaria](005-passe-portaria/spec.md)                   | 004        | Revisada | —                    | —                    |
+| 006 | [Cancelamento, estorno e atraso](006-cancelamento-estorno/spec.md)       | 004, 005   | Revisada | —                    | —                    |
 
 - Spec: Rascunho → Revisada (perguntas respondidas) → Aprovada
 - API / Web: — → Planejada → Em andamento → Implementada (com a versão publicada)
