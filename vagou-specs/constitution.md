@@ -108,19 +108,23 @@ hora, então uma mudança incompatível na API quebra usuários em produção.
 
 ## Ecossistema
 
-| Repositório | Conteúdo | Dono |
-| --- | --- | --- |
-| `vagou-specs` | Esta constituição, PRD e specs de feature (o quê e por quê) | Produto |
-| `vagou-api` | API, banco, contrato da API, planos e tarefas do back-end | Time de back-end |
-| `vagou-web` | Web App, planos e tarefas do front-end | Time de front-end |
+Um único repositório git (monorepo), com um projeto por pasta:
 
-- Os repositórios DEVEM ser clonados lado a lado na mesma pasta; os `CLAUDE.md`
-  de `vagou-api` e `vagou-web` importam esta constituição por caminho relativo
-- Cada projeto é versionado e publicado de forma independente. A stack de cada
-  projeto é decidida e registrada no `CLAUDE.md` do próprio repositório, desde
-  que respeite os princípios e as restrições abaixo
-- Novos clientes (ex.: app mobile) DEVEM ser novos repositórios que seguem as
-  mesmas specs e consomem o mesmo contrato da API
+| Pasta         | Conteúdo                                                    | Dono              |
+| ------------- | ----------------------------------------------------------- | ----------------- |
+| `vagou-specs` | Esta constituição, PRD e specs de feature (o quê e por quê) | Produto           |
+| `vagou-api`   | API, banco, contrato da API, planos e tarefas do back-end   | Time de back-end  |
+| `vagou-web`   | Web App, planos e tarefas do front-end                      | Time de front-end |
+
+- Os projetos ficam lado a lado na raiz do repositório; os `CLAUDE.md` de
+  `vagou-api` e `vagou-web` importam esta constituição por caminho relativo
+- Cada projeto é instalado, testado, versionado e publicado de forma
+  independente, mesmo estando no mesmo repositório. Um projeto NÃO DEVE importar
+  código de outro: a API e os clientes só se falam pelo contrato da API
+  (princípio IX). A stack de cada projeto é decidida e registrada no `CLAUDE.md`
+  do próprio projeto, desde que respeite os princípios e as restrições abaixo
+- Novos clientes (ex.: app mobile) DEVEM ser novas pastas do repositório que
+  seguem as mesmas specs e consomem o mesmo contrato da API
 
 ## Restrições técnicas (valem para todos os projetos)
 
@@ -141,10 +145,10 @@ hora, então uma mudança incompatível na API quebra usuários em produção.
 - O aceite do Termo de Responsabilidade DEVE ser registrado por reserva, com
   versão do termo, data/hora e usuário
 - Configuração e segredos apenas por variáveis de ambiente, nunca no repositório
-- Formatação e lint por ferramenta em cada repositório. Estilo de código não é
+- Formatação e lint por ferramenta em cada projeto. Estilo de código não é
   discutido em revisão
 - Contrato da API em **OpenAPI gerado a partir do código** da API (schemas de
-  validação das rotas), exportado para `openapi.json` no repositório da API.
+  validação das rotas), exportado para `openapi.json` no projeto da API.
   Decisão atual (2026-11-22); reavaliar quando o front-end começar a consumir o
   contrato
 - **A definir:** hospedagem de cada projeto. Ao decidir, registrar aqui (alteração MINOR)
@@ -155,7 +159,7 @@ hora, então uma mudança incompatível na API quebra usuários em produção.
   passe DEVEM passar pelo fluxo spec → plano → tarefas. Correções pequenas de UI
   podem ser feitas direto
 - A spec é escrita e aprovada em `vagou-specs`. Cada projeto afetado escreve o
-  próprio `plans/<nnn>-<feature>/plan.md` e `tasks.md` no seu repositório, com
+  próprio `plans/<nnn>-<feature>/plan.md` e `tasks.md` na sua pasta, com
   o mesmo número da spec
 - Todo plano DEVE ter uma seção **"Conferência da constituição"** listando cada
   princípio e como é atendido (ou a justificativa da exceção)
@@ -170,11 +174,11 @@ hora, então uma mudança incompatível na API quebra usuários em produção.
 ## Governança
 
 - Esta constituição tem precedência sobre qualquer spec, plano, `CLAUDE.md` ou
-  instrução de tarefa, em qualquer repositório
+  instrução de tarefa, em qualquer projeto
 - Alterações são feitas em `vagou-specs` e seguem versionamento semântico: MAJOR
   para remover ou redefinir um princípio, MINOR para adicionar princípio/seção ou
   registrar decisão, PATCH para ajustes de redação
 - Após uma alteração MAJOR, specs e planos em andamento DEVEM ser conferidos de novo
 - Toda alteração DEVE atualizar a versão e a data abaixo
 
-**Versão:** 1.5.0 | **Ratificada em:** 2026-11-22 | **Última alteração:** 2026-11-22
+**Versão:** 1.6.0 | **Ratificada em:** 2026-11-22 | **Última alteração:** 2026-12-31

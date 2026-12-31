@@ -6,8 +6,9 @@ negócio (princípio IX): só exibe, coleta dados e chama a API.
 
 @../vagou-specs/constitution.md
 
-> O import acima exige o repositório `vagou-specs` clonado ao lado deste
-> (`../vagou-specs`). Specs de feature: `../vagou-specs/specs/`.
+> Este projeto é uma pasta do monorepo do Vagou: o import acima aponta para a pasta
+> `vagou-specs`, ao lado desta. Specs de feature: `../vagou-specs/specs/`. Commits e
+> push são feitos na raiz do repositório; instalar, testar e rodar, dentro desta pasta.
 
 ## Stack
 

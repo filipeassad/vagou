@@ -6,10 +6,10 @@ locador, locatário, escrow e split estão no [glossário](../glossario.md).
 
 As specs descrevem o **produto** e valem para qualquer cliente (web hoje,
 mobile amanhã). Por isso existe uma spec por feature, não uma por projeto. Os
-planos técnicos ficam no repositório de cada projeto, com o mesmo número:
+planos técnicos ficam na pasta de cada projeto, com o mesmo número:
 
 ```
-vagou-specs/specs/001-onboarding-acesso/spec.md   ← o quê (este repo)
+vagou-specs/specs/001-onboarding-acesso/spec.md   ← o quê (esta pasta)
 vagou-api/plans/001-onboarding-acesso/plan.md     ← como, no back-end
 vagou-web/plans/001-onboarding-acesso/plan.md     ← como, no front-end
 ```
@@ -31,7 +31,7 @@ vagou-web/plans/001-onboarding-acesso/plan.md     ← como, no front-end
 ## Antes do primeiro plano
 
 - [x] Responder as perguntas em aberto da spec 001
-- [x] Decidir a stack da API e do Web App (ver `CLAUDE.md` de cada repositório)
+- [x] Decidir a stack da API e do Web App (ver `CLAUDE.md` de cada projeto)
 - [ ] Decidir hospedagem, gateway e formato do contrato da API
 
 ## Fluxo por feature
@@ -44,6 +44,6 @@ vagou-web/plans/001-onboarding-acesso/plan.md     ← como, no front-end
 3. **vagou-web:** revisar a mudança de contrato proposta pela API e escrever o
    próprio `plan.md` e `tasks.md`. Pode implementar em paralelo usando o
    contrato aprovado como mock
-4. Cada time implementa uma tarefa por vez no seu repositório
+4. Cada time implementa uma tarefa por vez na pasta do seu projeto
 5. Validar todos os critérios de aceite da spec de ponta a ponta e atualizar a
    tabela acima

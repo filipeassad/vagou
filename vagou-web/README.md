@@ -6,7 +6,8 @@ Web App do Vagou (moradores, síndico e portaria). Cliente da `vagou-api`.
 
 - Node.js 24 LTS
 - `vagou-api` rodando em http://localhost:3333 para desenvolvimento
-- Repositório `vagou-specs` clonado ao lado deste (constituição e specs):
+- O monorepo do Vagou clonado inteiro (`git clone git@github.com:filipeassad/vagou.git`):
+  esta pasta usa a `vagou-specs` ao lado (constituição e specs)
 
 ```
 Vagou/

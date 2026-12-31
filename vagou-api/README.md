@@ -6,7 +6,8 @@ API do Vagou: aluguel interno de vagas em condomínios.
 
 - Node.js 24 LTS
 - Docker (Postgres local)
-- Repositório `vagou-specs` clonado ao lado deste (constituição e specs):
+- O monorepo do Vagou clonado inteiro (`git clone git@github.com:filipeassad/vagou.git`):
+  esta pasta usa a `vagou-specs` ao lado (constituição e specs)
 
 ```
 Vagou/

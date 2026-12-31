@@ -55,7 +55,7 @@ Todas sem custo. Nenhuma infraestrutura nova além do Postgres já previsto.
 Padrão do repositório oficial [fastify/demo](https://github.com/fastify/demo) com
 `@fastify/autoload`, adaptado: `routes/v1/` (versão da API), Kysely e Postgres no
 lugar de knex e MySQL, Vitest no lugar do test runner do Node. A estrutura completa
-e as regras estão no `CLAUDE.md` deste repositório. Onde cada parte deste plano fica:
+e as regras estão no `CLAUDE.md` deste projeto. Onde cada parte deste plano fica:
 
 | Parte do plano                                                     | Pasta                                                                         |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
@@ -324,7 +324,7 @@ para respeitar o orçamento (princípio VIII).
 
 ### Revisão do contrato pelo `vagou-web` (T21, aberta em 2026-11-23)
 
-Contrato: `openapi.json` na raiz deste repositório (31 caminhos; navegável em
+Contrato: `openapi.json` na raiz deste projeto (31 caminhos; navegável em
 http://localhost:3333/docs com `npm run dev`). O web pode trabalhar em paralelo com mock
 a partir dele. Pontos para o time do web conferir e responder aqui:
 
