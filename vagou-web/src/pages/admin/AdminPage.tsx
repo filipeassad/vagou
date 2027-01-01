@@ -17,15 +17,18 @@ import { SelectField } from '../../components/SelectField.tsx';
 import { StatusPill } from '../../components/StatusPill.tsx';
 import { TextField } from '../../components/TextField.tsx';
 import layout from '../../layouts/layouts.module.css';
+import { copyText } from '../../lib/clipboard.ts';
 import { actionError, field, type ActionError } from '../../lib/forms.ts';
 import { requireMe } from '../../lib/me.ts';
-import { DEFAULT_TIMEZONE } from '../../lib/dates.ts';
+import { DEFAULT_TIMEZONE, formatDateTime } from '../../lib/dates.ts';
 import { timezoneOptions } from '../../lib/timezones.ts';
 import styles from '../pages.module.css';
 
 type AdminCondo =
   paths['/v1/admin/condominiums']['get']['responses'][200]['content']['application/json']['items'][number];
 type LoaderData = { condos: AdminCondo[] };
+type SetupLink =
+  paths['/v1/admin/condominiums/{cid}/manager/setup-link']['post']['responses'][200]['content']['application/json'];
 
 /** Só o admin da plataforma (`is_admin`); os outros voltam ao início. A API confere de novo. */
 export function adminLoader(session: Session): LoaderFunction {
@@ -37,9 +40,13 @@ export function adminLoader(session: Session): LoaderFunction {
   };
 }
 
-type Result = ActionError | { created: AdminCondo } | { transferred: string };
+type Result =
+  ActionError | { created: AdminCondo } | { transferred: string } | { setupLink: SetupLink };
 
-/** Req. 1 (cadastrar condomínio e síndico) e req. 5 (trocar o síndico pelo admin). */
+/**
+ * Req. 1 (cadastrar condomínio e síndico), req. 5 (trocar o síndico pelo admin) e o link de
+ * definir senha do síndico, para entregar por WhatsApp ou copiar (plano 001 da API).
+ */
 export function adminAction(session: Session): ActionFunction {
   return async ({ request: req }) => {
     const form = await req.formData();
@@ -61,6 +68,14 @@ export function adminAction(session: Session): ActionFunction {
           }),
         );
         return { created } satisfies Result;
+      }
+      if (field(form, 'intent') === 'setup-link') {
+        const setupLink = await request(
+          session.api.POST('/v1/admin/condominiums/{cid}/manager/setup-link', {
+            params: { path: { cid: field(form, 'cid') } },
+          }),
+        );
+        return { setupLink } satisfies Result;
       }
       const transfer = await request(
         session.api.POST('/v1/admin/condominiums/{cid}/manager', {
@@ -203,6 +218,18 @@ function CondoCard({ condo }: { condo: AdminCondo }) {
         <StatusPill tone="warn">Sem síndico</StatusPill>
       )}
 
+      {condo.manager && !condo.manager.password_set && !changing && (
+        <fetcher.Form method="post">
+          <input type="hidden" name="cid" value={condo.id} />
+          <Button type="submit" name="intent" value="setup-link" disabled={busy}>
+            {data && 'setupLink' in data ? 'Gerar outro link de senha' : 'Gerar link de senha'}
+          </Button>
+        </fetcher.Form>
+      )}
+      {data && 'setupLink' in data && condo.manager && (
+        <ShareSetupLink condo={condo} managerName={condo.manager.name} link={data.setupLink} />
+      )}
+
       {data && 'transferred' in data && (
         <Alert tone="ok">{data.transferred} agora é o síndico.</Alert>
       )}
@@ -232,5 +259,52 @@ function CondoCard({ condo }: { condo: AdminCondo }) {
         </Button>
       )}
     </Card>
+  );
+}
+
+/**
+ * Link de definir senha do síndico: copiar ou abrir o WhatsApp com a mensagem pronta. O
+ * link só aparece agora (a API guarda o hash); gerar outro invalida este.
+ */
+function ShareSetupLink({
+  condo,
+  managerName,
+  link,
+}: {
+  condo: AdminCondo;
+  managerName: string;
+  link: SetupLink;
+}) {
+  const [copied, setCopied] = useState<boolean | null>(null);
+  const expires = formatDateTime(link.expires_at, condo.timezone);
+  const message =
+    `Olá, ${managerName}! Você foi cadastrado como síndico do ${condo.name} no Vagou. ` +
+    `Defina a sua senha por este link (vale até ${expires}): ${link.url}`;
+
+  return (
+    <div className={styles.stack} role="region" aria-label="Link de senha do síndico">
+      <p className={styles.muted}>Vale até {expires}. Gerar outro invalida este.</p>
+      <input
+        className={styles.linkBox}
+        readOnly
+        value={link.url}
+        aria-label="Link de definir senha"
+        onFocus={(e) => e.currentTarget.select()}
+      />
+      <a
+        className={styles.buttonLinkSecondary}
+        href={`https://wa.me/?text=${encodeURIComponent(message)}`}
+        target="_blank"
+        rel="noreferrer"
+      >
+        Enviar pelo WhatsApp
+      </a>
+      <Button variant="secondary" onClick={async () => setCopied(await copyText(link.url))}>
+        {copied ? 'Link copiado' : 'Copiar link'}
+      </Button>
+      {copied === false && (
+        <Alert>Não deu para copiar. Selecione o link acima e copie à mão.</Alert>
+      )}
+    </div>
   );
 }

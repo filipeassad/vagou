@@ -33,9 +33,19 @@ export const AdminCondominium = Type.Object({
       id: Type.String({ format: 'uuid' }),
       name: Type.String(),
       email: Type.String(),
+      password_set: Type.Boolean({
+        description:
+          'O síndico já definiu a senha. Se não, o admin pode gerar um link novo (POST .../manager/setup-link)',
+      }),
     }),
     Type.Null(),
   ]),
 });
 
 export const AdminCondominiumList = Type.Object({ items: Type.Array(AdminCondominium) });
+
+/** Link de definir senha do síndico, para o admin entregar por WhatsApp ou copiar. */
+export const ManagerSetupLink = Type.Object({
+  url: Type.String({ description: 'Link de definir senha (token no fragmento `#token=`)' }),
+  expires_at: DateTime,
+});

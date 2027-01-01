@@ -212,4 +212,101 @@ describe('/v1/admin/condominiums', () => {
     expect(res.json().public_code).not.toBe(first.public_code);
     expect(await app.db.selectFrom('condominiums').selectAll().execute()).toHaveLength(2);
   });
+
+  describe('POST /v1/admin/condominiums/:cid/manager/setup-link', () => {
+    function setupLink(headers: Record<string, string>, cid: string) {
+      return app.inject({
+        method: 'POST',
+        url: `/v1/admin/condominiums/${cid}/manager/setup-link`,
+        headers,
+      });
+    }
+
+    function tokenOf(link: string) {
+      const url = new URL(link);
+      expect(url.pathname).toBe('/definir-senha');
+      return new URLSearchParams(url.hash.slice(1)).get('token')!;
+    }
+
+    it('gera um link novo, que substitui o anterior e vale 7 dias', async () => {
+      const headers = await adminHeaders();
+      const condominium = (await create(headers)).json();
+      const firstToken = tokenOf(lastManagerNotification().setPasswordUrl!);
+
+      const before = Date.now();
+      const res = await setupLink(headers, condominium.id);
+
+      expect(res.statusCode).toBe(200);
+      const { url, expires_at } = res.json();
+      const days = (new Date(expires_at).getTime() - before) / 86_400_000;
+      expect(days).toBeGreaterThan(6.99);
+      expect(days).toBeLessThan(7.01);
+
+      // O link do cadastro deixou de valer; o novo define a senha.
+      const old = await post('/v1/auth/reset-password', {
+        token: firstToken,
+        password: 'senha-da-sonia-1',
+      });
+      expect(old.statusCode).toBe(400);
+      const ok = await post('/v1/auth/reset-password', {
+        token: tokenOf(url),
+        password: 'senha-da-sonia-1',
+      });
+      expect(ok.statusCode).toBe(204);
+    });
+
+    it('a lista diz se o síndico já definiu a senha; depois disso o link é recusado', async () => {
+      const headers = await adminHeaders();
+      const condominium = (await create(headers)).json();
+      expect(condominium.manager.password_set).toBe(false);
+
+      await post('/v1/auth/reset-password', {
+        token: tokenOf(lastManagerNotification().setPasswordUrl!),
+        password: 'senha-da-sonia-1',
+      });
+
+      const list = await app.inject({ method: 'GET', url: '/v1/admin/condominiums', headers });
+      expect(list.json().items[0].manager.password_set).toBe(true);
+
+      const res = await setupLink(headers, condominium.id);
+      expect(res.statusCode).toBe(409);
+      expect(res.json().error.code).toBe('MANAGER_PASSWORD_ALREADY_SET');
+      // Nenhum link novo foi criado para a conta que já tem senha.
+      const pending = await app.db
+        .selectFrom('password_resets')
+        .selectAll()
+        .where('used_at', 'is', null)
+        .execute();
+      expect(pending).toHaveLength(0);
+    });
+
+    it('condomínio sem síndico → 409; inexistente → 404', async () => {
+      const headers = await adminHeaders();
+      const withoutManager = await createCondominium(app);
+
+      const noManager = await setupLink(headers, withoutManager.id);
+      expect(noManager.statusCode).toBe(409);
+      expect(noManager.json().error.code).toBe('CONDOMINIUM_WITHOUT_MANAGER');
+
+      const missing = await setupLink(headers, '00000000-0000-4000-8000-000000000000');
+      expect(missing.statusCode).toBe(404);
+      expect(missing.json().error.code).toBe('CONDOMINIUM_NOT_FOUND');
+    });
+
+    it('só o admin gera o link (nem o próprio síndico)', async () => {
+      const condominium = (await create(await adminHeaders())).json();
+      const manager = await signIn(app, condominium.manager.id);
+      const plain = await signIn(app, (await createUser(app)).id);
+
+      for (const { headers } of [manager, plain]) {
+        const res = await setupLink(headers, condominium.id);
+        expect(res.statusCode).toBe(403);
+      }
+      const anonymous = await app.inject({
+        method: 'POST',
+        url: `/v1/admin/condominiums/${condominium.id}/manager/setup-link`,
+      });
+      expect(anonymous.statusCode).toBe(401);
+    });
+  });
 });

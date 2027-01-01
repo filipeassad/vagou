@@ -43,6 +43,8 @@ export interface paths {
                                     id: string;
                                     name: string;
                                     email: string;
+                                    /** @description O síndico já definiu a senha. Se não, o admin pode gerar um link novo (POST .../manager/setup-link) */
+                                    password_set: boolean;
                                 } | null;
                             }[];
                         };
@@ -124,6 +126,8 @@ export interface paths {
                                 id: string;
                                 name: string;
                                 email: string;
+                                /** @description O síndico já definiu a senha. Se não, o admin pode gerar um link novo (POST .../manager/setup-link) */
+                                password_set: boolean;
                             } | null;
                         };
                     };
@@ -228,6 +232,89 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/condominiums/{cid}/manager/setup-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Gerar link de definir senha do síndico (admin)
+         * @description Para o admin entregar o link por WhatsApp ou copiar. Gera um link novo (vale 7 dias) e invalida os anteriores. Só enquanto o síndico não definiu a senha: depois, 409 MANAGER_PASSWORD_ALREADY_SET (o síndico usa "Esqueci minha senha"). Condomínio sem síndico: 409 CONDOMINIUM_WITHOUT_MANAGER.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description id do condomínio */
+                    cid: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Link de definir senha (token no fragmento `#token=`) */
+                            url: string;
+                            /** Format: date-time */
+                            expires_at: string;
+                        };
                     };
                 };
                 /** @description Default Response */

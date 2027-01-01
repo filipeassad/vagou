@@ -47,7 +47,8 @@ export type AdminCondominium = {
   public_code: string;
   timezone: string;
   created_at: Date;
-  manager: { id: string; name: string; email: string } | null;
+  /** `password_set`: o síndico já definiu a senha (senão, o admin pode gerar o link). */
+  manager: { id: string; name: string; email: string; password_set: boolean } | null;
 };
 
 /** Condomínios (plano 001, seção 3). */
@@ -72,6 +73,7 @@ export function createCondominiumsRepository(db: Db) {
         'u.id as manager_id',
         'u.name as manager_name',
         'u.email as manager_email',
+        sql<boolean>`u.password_hash is not null`.as('manager_password_set'),
       ]);
   }
 
@@ -81,13 +83,19 @@ export function createCondominiumsRepository(db: Db) {
     manager_id,
     manager_name,
     manager_email,
+    manager_password_set,
     ...condominium
   }: AdminRow): AdminCondominium {
     return {
       ...condominium,
       manager:
         manager_id && manager_name && manager_email
-          ? { id: manager_id, name: manager_name, email: manager_email }
+          ? {
+              id: manager_id,
+              name: manager_name,
+              email: manager_email,
+              password_set: manager_password_set,
+            }
           : null,
     };
   }
@@ -156,6 +164,12 @@ export function createCondominiumsRepository(db: Db) {
     async listForAdmin(): Promise<AdminCondominium[]> {
       const rows = await adminQuery(db).orderBy('c.name').execute();
       return rows.map(toAdminCondominium);
+    },
+
+    /** Um condomínio da lista do admin, com o síndico. */
+    async findForAdmin(id: string): Promise<AdminCondominium | undefined> {
+      const row = await adminQuery(db).where('c.id', '=', id).executeTakeFirst();
+      return row && toAdminCondominium(row);
     },
 
     /**

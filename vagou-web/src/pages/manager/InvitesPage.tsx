@@ -22,6 +22,7 @@ import { TextField } from '../../components/TextField.tsx';
 import { UnitPicker, type BlockOption } from '../../components/UnitPicker.tsx';
 import { UnitTag } from '../../components/UnitTag.tsx';
 import { useCondo } from '../../layouts/CondoLayout.tsx';
+import { copyText } from '../../lib/clipboard.ts';
 import { formatDateTime } from '../../lib/dates.ts';
 import { actionError, field, type ActionError } from '../../lib/forms.ts';
 import { relationLabel, requireManager } from '../../lib/me.ts';
@@ -195,8 +196,7 @@ function ShareInvite({ invite, title }: { invite: CreatedInvite; title: string }
     `(${unitLabel(invite)}). Vale até ${expires}: ${invite.invite_url}`;
 
   async function copy() {
-    await navigator.clipboard?.writeText(invite.invite_url);
-    setCopied(true);
+    setCopied(await copyText(invite.invite_url));
   }
 
   return (

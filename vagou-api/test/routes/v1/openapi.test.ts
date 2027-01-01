@@ -33,6 +33,7 @@ const PLAN_001_ROUTES = [
   'POST /v1/admin/condominiums',
   'GET /v1/admin/condominiums',
   'POST /v1/admin/condominiums/:cid/manager',
+  'POST /v1/admin/condominiums/:cid/manager/setup-link',
   'GET /v1/condominiums/:cid',
   'PATCH /v1/condominiums/:cid',
   'GET /v1/condominiums/:cid/blocks',

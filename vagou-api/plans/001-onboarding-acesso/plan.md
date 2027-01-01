@@ -225,11 +225,12 @@ Mudanças propostas para revisão do time `vagou-web`. Respostas de erro no form
 
 ### Admin (`is_admin`)
 
-| Método e rota                              | Uso                                                                     | Req. |
-| ------------------------------------------ | ----------------------------------------------------------------------- | ---- |
-| `POST /v1/admin/condominiums`              | Cria condomínio + síndico (envia e-mail para o síndico definir a senha) | 1    |
-| `GET /v1/admin/condominiums`               | Lista condomínios                                                       | 1    |
-| `POST /v1/admin/condominiums/:cid/manager` | Passa o papel de síndico para outro morador                             | 5    |
+| Método e rota                                         | Uso                                                                     | Req. |
+| ----------------------------------------------------- | ----------------------------------------------------------------------- | ---- |
+| `POST /v1/admin/condominiums`                         | Cria condomínio + síndico (envia e-mail para o síndico definir a senha) | 1    |
+| `GET /v1/admin/condominiums`                          | Lista condomínios                                                       | 1    |
+| `POST /v1/admin/condominiums/:cid/manager`            | Passa o papel de síndico para outro morador                             | 5    |
+| `POST /v1/admin/condominiums/:cid/manager/setup-link` | Gera um link novo de definir senha do síndico (WhatsApp/copiar)         | 1    |
 
 ### Condomínio (síndico)
 
@@ -622,3 +623,15 @@ a partir dele. Pontos para o time do web conferir e responder aqui:
 - **`public_code` em `GET /v1/me` (item 11 da seção 9, pedido do web, 2026-11-23):**
   `memberships[].condominium.public_code`, para todos os vínculos. Campo novo, compatível.
   Tarefa T24 (feita: o web pode gerar os tipos de novo com `npm run api:types`).
+- **Link de definir senha do síndico pelo admin (2027-01-01):** enquanto não há envio de
+  e-mail (D9), o admin precisa entregar o link ao síndico por outro meio.
+  `POST /v1/admin/condominiums/:cid/manager/setup-link` devolve `{ url, expires_at }`: um
+  link novo (7 dias) que invalida os anteriores, como no "Esqueci minha senha".
+  - Só enquanto o síndico **não definiu a senha**. Depois, 409
+    `MANAGER_PASSWORD_ALREADY_SET`: um link aqui daria ao admin a conta de alguém que já a
+    usa; o síndico usa "Esqueci minha senha". Sem síndico: 409 `CONDOMINIUM_WITHOUT_MANAGER`.
+  - O link vai na resposta, não no log (princípio VI: o log registra só os ids).
+  - `GET /v1/admin/condominiums` ganha `manager.password_set` (campo novo, compatível),
+    para o web só oferecer o botão quando faz sentido.
+  - No web: botões "Enviar pelo WhatsApp" (`wa.me` com a mensagem pronta) e "Copiar link"
+    no card do condomínio, na tela do admin.

@@ -1,9 +1,11 @@
 import { randomInt } from 'node:crypto';
+import createError from '@fastify/error';
 import type { FastifyInstance } from 'fastify';
 import fp from 'fastify-plugin';
 import { generateOpaqueToken, hashOpaqueToken } from '../auth/opaque-token.ts';
 import { PublicCodeTaken, type AdminCondominium } from '../condominiums/condominiums-repository.ts';
 import { assertValidTimezone } from '../condominiums/timezones.ts';
+import { CondominiumNotFound } from '../authorization.ts';
 
 /** Validade do link de definir senha do síndico criado pelo admin (req. 1). */
 export const MANAGER_SETUP_TTL_DAYS = 7;
@@ -21,6 +23,18 @@ export function generatePublicCode(): string {
   return code;
 }
 
+export const CondominiumWithoutManager = createError(
+  'CONDOMINIUM_WITHOUT_MANAGER',
+  'Este condomínio ainda não tem síndico. Defina o síndico primeiro.',
+  409,
+);
+
+export const ManagerPasswordAlreadySet = createError(
+  'MANAGER_PASSWORD_ALREADY_SET',
+  'O síndico já definiu a senha. Se ele esqueceu, peça para usar "Esqueci minha senha" na tela de entrar.',
+  409,
+);
+
 /** Link de definir senha: mesmo token e rota do reset de senha (fragmento `#token=`). */
 export function setPasswordUrl(webOrigin: string, token: string) {
   return `${webOrigin}/definir-senha#token=${token}`;
@@ -35,7 +49,8 @@ export type NewCondominiumInput = {
 
 /** Ações do admin da plataforma (spec 001, req. 1; plano 001, D11). */
 export function createAdminService(fastify: FastifyInstance) {
-  const { usersRepository, condominiumsRepository, notifier, config } = fastify;
+  const { usersRepository, condominiumsRepository, passwordResetsRepository, notifier, config } =
+    fastify;
 
   return {
     listCondominiums(): Promise<AdminCondominium[]> {
@@ -102,6 +117,37 @@ export function createAdminService(fastify: FastifyInstance) {
       );
       return condominium;
     },
+
+    /**
+     * Gera um link novo de definir senha para o síndico, para o admin entregar por
+     * WhatsApp ou copiar (a PoC ainda não envia e-mail). Os links anteriores deixam de
+     * valer. Só enquanto o síndico não definiu a senha: depois disso, um link aqui
+     * daria ao admin a conta de alguém que já a usa; o caminho é "Esqueci minha senha".
+     */
+    async managerSetupLink(condominiumId: string): Promise<{ url: string; expires_at: Date }> {
+      const condominium = await condominiumsRepository.findForAdmin(condominiumId);
+      if (!condominium) throw new CondominiumNotFound();
+      const { manager } = condominium;
+      if (!manager) throw new CondominiumWithoutManager();
+      if (manager.password_set) throw new ManagerPasswordAlreadySet();
+
+      const token = generateOpaqueToken();
+      const ttlMinutes = MANAGER_SETUP_TTL_DAYS * 24 * 60;
+      await passwordResetsRepository.create({
+        userId: manager.id,
+        tokenHash: hashOpaqueToken(token),
+        ttlMinutes,
+      });
+
+      fastify.log.info(
+        { condominiumId, managerId: manager.id },
+        'Link de definir senha do síndico gerado pelo admin',
+      );
+      return {
+        url: setPasswordUrl(config.WEB_ORIGIN, token),
+        expires_at: new Date(Date.now() + ttlMinutes * 60_000),
+      };
+    },
   };
 }
 
@@ -113,7 +159,12 @@ export default fp(
   },
   {
     name: 'admin-service',
-    dependencies: ['users-repository', 'condominiums-repository', 'notifier'],
+    dependencies: [
+      'users-repository',
+      'condominiums-repository',
+      'password-resets-repository',
+      'notifier',
+    ],
   },
 );
 

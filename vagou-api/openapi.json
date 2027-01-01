@@ -132,7 +132,8 @@
                                 "required": [
                                   "id",
                                   "name",
-                                  "email"
+                                  "email",
+                                  "password_set"
                                 ],
                                 "properties": {
                                   "id": {
@@ -144,6 +145,10 @@
                                   },
                                   "email": {
                                     "type": "string"
+                                  },
+                                  "password_set": {
+                                    "type": "boolean",
+                                    "description": "O síndico já definiu a senha. Se não, o admin pode gerar um link novo (POST .../manager/setup-link)"
                                   }
                                 }
                               },
@@ -297,7 +302,8 @@
                           "required": [
                             "id",
                             "name",
-                            "email"
+                            "email",
+                            "password_set"
                           ],
                           "properties": {
                             "id": {
@@ -309,6 +315,10 @@
                             },
                             "email": {
                               "type": "string"
+                            },
+                            "password_set": {
+                              "type": "boolean",
+                              "description": "O síndico já definiu a senha. Se não, o admin pode gerar um link novo (POST .../manager/setup-link)"
                             }
                           }
                         },
@@ -487,6 +497,98 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/condominiums/{cid}/manager/setup-link": {
+      "post": {
+        "summary": "Gerar link de definir senha do síndico (admin)",
+        "tags": [
+          "admin"
+        ],
+        "description": "Para o admin entregar o link por WhatsApp ou copiar. Gera um link novo (vale 7 dias) e invalida os anteriores. Só enquanto o síndico não definiu a senha: depois, 409 MANAGER_PASSWORD_ALREADY_SET (o síndico usa \"Esqueci minha senha\"). Condomínio sem síndico: 409 CONDOMINIUM_WITHOUT_MANAGER.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "name": "cid",
+            "required": true,
+            "description": "id do condomínio"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "url",
+                    "expires_at"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "description": "Link de definir senha (token no fragmento `#token=`)"
+                    },
+                    "expires_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
                 }
               }
             }
